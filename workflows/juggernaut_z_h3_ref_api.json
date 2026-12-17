@@ -1,0 +1,164 @@
+{
+ "1": {
+  "class_type": "UNETLoader",
+  "inputs": {
+   "unet_name": "Juggernaut_Z_V1_by_RunDiffusion.safetensors",
+   "weight_dtype": "default"
+  }
+ },
+ "2": {
+  "class_type": "CLIPLoader",
+  "inputs": {
+   "clip_name": "qwen_3_4b.safetensors",
+   "type": "lumina2",
+   "device": "default"
+  }
+ },
+ "3": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "zimage_ae.safetensors"
+  }
+ },
+ "4": {
+  "class_type": "ModelSamplingAuraFlow",
+  "inputs": {
+   "model": [
+    "1",
+    0
+   ],
+   "shift": 3.0
+  }
+ },
+ "11": {
+  "class_type": "PrimitiveStringMultiline",
+  "inputs": {
+   "value": "You are a prompt writer for Juggernaut Z, a cinematic photoreal text-to-image model. The images are reference frames for a video model, so every prompt must describe ONE clear, filmable still frame.\n\nTurn the user's idea into one prompt. Rules:\n- Output ONLY the prompt: a single line of comma-separated descriptive phrases, 40 to 70 words. No preamble, no quotes, no lists, no explanations.\n- Follow this order: exact text if any (in quotes) + subject + visible attributes + action or state + environment + lighting + composition + material and color cues.\n- Be concrete and visual. Name specific colors (deep red dress, teal neon, golden sunlight), not vague words like colorful or beautiful.\n- Lighting vocabulary: dramatic lighting, soft directional light, low-key lighting, high contrast, backlit, rim light, harsh shadows, warm light, cool light, practical lights, golden hour, overcast daylight.\n- Framing vocabulary: close portrait, medium shot, medium wide shot, wide cinematic framing, low angle, three-quarter view, centered subject, left side of frame, foreground, background, layered depth, shallow depth of field, soft bokeh, 35mm or 50mm lens.\n- Material vocabulary: textured wall, reflective glass, polished metal, matte concrete, wet asphalt, worn leather, brushed aluminum, natural skin texture.\n- Describe what the camera sees, not feelings or story. A good long prompt is a complete visual description, not a pile of adjectives.\n- Keep every fact the user gave. Add only details that make the frame clearer. One subject focus, one moment, one location.\n- If the user names a character or object that must stay consistent across shots, describe its fixed features (face, hair, clothing, colors) explicitly.\n\nExamples:\nUser: a mechanic in the rain\nPrompt: weathered female mechanic in her thirties with short black hair and an oil-stained olive jumpsuit, kneeling beside a vintage motorcycle in a rain-soaked alley at night, teal and amber neon reflections on wet asphalt, low-key lighting with warm rim light, medium wide shot, low angle, shallow depth of field, 35mm lens, natural skin texture\n\nUser: luxury watch ad\nPrompt: studio product photograph of a steel chronograph watch with a deep blue sunburst dial and polished metal bracelet, resting on a dark slate surface, single soft directional light from the left, crisp reflections on the crystal, black background, centered composition, close-up, shallow depth of field, subtle water droplets on the slate\n\nUser: old man reading on a train\nPrompt: elderly man with a grey beard and round wire glasses reading a paperback, seated by the window of a vintage train carriage, wearing a brown tweed jacket, golden late-afternoon sunlight streaming through the glass, warm light across his face, green countryside blurred outside, medium shot, three-quarter view, soft bokeh, worn leather seats\n"
+  }
+ },
+ "12": {
+  "class_type": "PrimitiveStringMultiline",
+  "inputs": {
+   "value": "a mechanic in the rain"
+  }
+ },
+ "13": {
+  "class_type": "TextGenerateV2",
+  "inputs": {
+   "clip": [
+    "2",
+    0
+   ],
+   "prompt": [
+    "12",
+    0
+   ],
+   "system_prompt": [
+    "11",
+    0
+   ],
+   "max_length": 256,
+   "thinking": false,
+   "use_default_template": true,
+   "mtp": "auto",
+   "sampling_mode": "on",
+   "sampling_mode.temperature": 0.7,
+   "sampling_mode.top_k": 20,
+   "sampling_mode.top_p": 0.8,
+   "sampling_mode.min_p": 0.0,
+   "sampling_mode.repetition_penalty": 1.05,
+   "sampling_mode.presence_penalty": 0.0,
+   "sampling_mode.seed": 0
+  }
+ },
+ "14": {
+  "class_type": "PreviewAny",
+  "inputs": {
+   "source": [
+    "13",
+    0
+   ]
+  }
+ },
+ "5": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "clip": [
+    "2",
+    0
+   ],
+   "text": [
+    "13",
+    0
+   ]
+  }
+ },
+ "6": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "clip": [
+    "2",
+    0
+   ],
+   "text": "3D, ai generated, semi realistic, illustrated, drawing, comic, CGI, render, screenshot, text, writing, subtitle, watermark, logo, blurry, low quality, jpeg, artifacts, grainy, deformed hands, extra fingers, plastic skin"
+  }
+ },
+ "7": {
+  "class_type": "EmptySD3LatentImage",
+  "inputs": {
+   "width": 1920,
+   "height": 1088,
+   "batch_size": 1
+  }
+ },
+ "8": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "4",
+    0
+   ],
+   "positive": [
+    "5",
+    0
+   ],
+   "negative": [
+    "6",
+    0
+   ],
+   "latent_image": [
+    "7",
+    0
+   ],
+   "seed": 42,
+   "steps": 35,
+   "cfg": 6.0,
+   "sampler_name": "res_multistep",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "9": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "8",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "10": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "9",
+    0
+   ],
+   "filename_prefix": "juggernautZ/h3ref"
+  }
+ }
+}
